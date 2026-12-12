@@ -21,7 +21,7 @@ export function AppHeader({ onExportClick }: AppHeaderProps) {
           </Button>
         </Dialog.Trigger>
         <a href="#/" className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600" aria-label="Moovs Commissions overview">
-          <img src="/moovs-wordmark-black.svg" alt="Moovs" width={123} height={29} className="h-6 w-auto sm:h-7" />
+          <img src="/moovs-lockup.svg" alt="Moovs" width={120} height={32} className="h-6 w-auto sm:h-7" />
         </a>
         <span className="hidden border-l border-gray-200 pl-5 text-base font-semibold text-gray-900 sm:block">Commissions</span>
       </div>

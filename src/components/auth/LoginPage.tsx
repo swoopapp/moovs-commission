@@ -16,7 +16,7 @@ export function LoginPage({ error }: LoginPageProps) {
       <div className="w-full max-w-sm space-y-8">
         {/* Logo */}
         <div className="flex flex-col items-center space-y-4">
-          <img src="/moovs-wordmark-black.svg" alt="Moovs" width={123} height={29} className="h-8 w-auto" />
+          <img src="/moovs-lockup.svg" alt="Moovs" width={120} height={32} className="h-9 w-auto" />
           <p className="text-sm font-medium text-gray-600">{operator.displayName}</p>
           <div className="text-center">
             <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
