@@ -80,7 +80,9 @@ export function CommissionDetail({
     a.rule_source ??
     (settled
       ? 'Finalized settlement rate'
-      : resolveCommissionRate(r, agency, config).source);
+      : readOnly && agency.commission_rules?.some(rule => rule.zone_key)
+        ? 'Recorded rate'
+        : resolveCommissionRate(r, agency, config).source);
   async function act(status: 'approved' | 'held' | 'rejected' | 'correction') {
     try {
       setBusy(true);

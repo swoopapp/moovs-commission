@@ -3,6 +3,7 @@ export interface CommissionRule {
   label: string;
   service: 'shuttle' | 'private-transfer';
   route_id: string | null;
+  zone_key?: string | null;
   rate: number;
   effective_from: string;
   effective_to: string | null;

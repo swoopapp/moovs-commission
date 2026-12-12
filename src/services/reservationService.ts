@@ -125,6 +125,7 @@ function transformLiveReservation(raw: RawMoovsReservation, operatorId: string):
     source: text(raw['Source']),
     shuttle_route_id: text(raw['Shuttle Route ID']),
     shuttle_route_name: text(raw['Shuttle Route Name']),
+    ...(raw['Shuttle Zone Key'] !== undefined ? { shuttle_zone_key: text(raw['Shuttle Zone Key']) } : {}),
     base_rate_amount: baseRate,
     total_amount: totalAmount,
     total_with_gratuity: Math.round((totalAmount + gratuity) * 100) / 100,

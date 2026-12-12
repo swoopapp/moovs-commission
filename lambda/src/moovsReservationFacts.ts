@@ -1,5 +1,6 @@
 import { operatorTimezone } from './operatorTimezone.js';
 import { query } from './db.js';
+import { shuttleZoneFactsEnabled, SHUTTLE_BOOKING_ZONE_JOIN } from './shuttleCommissionZones.js';
 import {
   buildShuttleReservationFact,
   buildTripReservationFact,
@@ -18,6 +19,7 @@ export async function fetchAuthoritativeReservations(
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
   );
   const timeZone = await operatorTimezone(moovsOperatorId);
+  const withZone = shuttleZoneFactsEnabled();
   const [trips, shuttles] = await Promise.all([
     query(
       `SELECT
@@ -111,6 +113,7 @@ export async function fetchAuthoritativeReservations(
          sb.booking_status AS trip_status,
          rd.route_definition_id::text AS shuttle_route_id,
          rd.name AS shuttle_route_name,
+         ${withZone ? 'z.zone_key::text AS shuttle_zone_key,' : ''}
          ARRAY_REMOVE(ARRAY[
            CASE WHEN sb.shuttle_client_id IS NOT NULL THEN 'shuttle_client:' || sb.shuttle_client_id::text END,
            CASE WHEN sc.company_id IS NOT NULL THEN 'company:' || sc.company_id::text END,
@@ -126,6 +129,7 @@ export async function fetchAuthoritativeReservations(
        LEFT JOIN shuttle_route_definition_version rv ON rv.route_version_id = sb.route_version_id
        LEFT JOIN shuttle_route_definition rd
          ON rd.route_definition_id = rv.route_definition_id AND rd.operator_id = sb.operator_id
+       ${withZone ? SHUTTLE_BOOKING_ZONE_JOIN : ''}
        WHERE sb.operator_id = $1
          ${options.includeCancelled ? '' : 'AND sb.cancelled_at IS NULL'}
          AND ${uuidIds ? 'sb.booking_id = ANY($2::uuid[])' : 'sb.booking_id::text = ANY($2::text[])'}`,

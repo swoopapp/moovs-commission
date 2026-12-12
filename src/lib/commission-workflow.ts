@@ -90,6 +90,7 @@ export function commissionFingerprint(
     resolved.rate,
     resolved.source,
     reservation.refund_amount ?? null,
+    ...(resolved.zoneKey ? [resolved.zoneKey] : []),
   ]);
 }
 export function eligibilityIssues(

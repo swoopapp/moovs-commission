@@ -212,6 +212,11 @@ app.post('/workflow/rules', async (c) => {
       await client.query('ROLLBACK');
       return c.json({ error: 'Rules changed. Reload before saving.' }, 409);
     }
+    const zoneRules = (rules: Array<{ zone_key?: unknown }>) => JSON.stringify(rules.filter(rule => rule.zone_key));
+    if (zoneRules(current.commission_rules ?? []) !== zoneRules(b.rules)) {
+      await client.query('ROLLBACK');
+      return c.json({ error: 'Edit route-and-zone rules in Moovs Tools.' }, 400);
+    }
     await client.query(
       'UPDATE agencies SET commission_rules=$1,updated_at=now() WHERE id=$2',
       [JSON.stringify(b.rules), b.agency_id],
