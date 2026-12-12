@@ -112,10 +112,11 @@ export function AgencyRulesEditor({ agency, reservations, onSaved }: Props) {
       {rules.map((r, index) => (
         <fieldset
           key={r.id}
+          disabled={!!r.zone_key}
           className="rounded-md border p-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           <legend className="px-2 text-sm font-medium">
-            Exception {index + 1}
+            Exception {index + 1}{r.zone_key ? " · Route and zone (edit in Moovs Tools)" : ""}
           </legend>
           <label className="text-sm">
             Name

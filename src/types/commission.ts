@@ -106,6 +106,7 @@ export interface Reservation {
   // Shuttle route identity (only populated for shuttle bookings). Used to match operator route rates.
   shuttle_route_id?: string | null;
   shuttle_route_name?: string | null;
+  shuttle_zone_key?: string | null;
   base_rate_amount: number;
   total_amount: number;
   total_with_gratuity: number;

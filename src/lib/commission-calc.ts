@@ -35,6 +35,7 @@ export type RateSource = 'fixed' | 'route' | 'route-default' | 'agency-default' 
 export interface RateResolution {
   rate: number; // percent for 'percent' type, dollar amount for 'flat'
   source: RateSource;
+  zoneKey?: string;
 }
 
 /** Resolve the commission rate that applies to a single reservation for an agency. */
@@ -44,7 +45,7 @@ export function resolveCommissionRate(
   routeConfig?: RouteRateConfig | null,
 ): RateResolution {
   const rule = applicableRule(reservation, agency.commission_rules);
-  if (rule) return { rate: Number(rule.rate), source: 'agency-rule' };
+  if (rule) return { rate: Number(rule.rate), source: 'agency-rule', ...(rule.zone_key ? { zoneKey: rule.zone_key } : {}) };
   // Existing fixed/standard behavior remains the fallback.
   if (agency.rate_mode !== 'standard') {
     return { rate: Number(agency.commission_rate), source: 'fixed' };

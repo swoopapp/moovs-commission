@@ -1,5 +1,7 @@
 import { reservationTravelDay } from './operator-time.ts';
 import type { CommissionRule } from '../types/workflow';
+
+const ZONE_KEY = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export function validDate(value: unknown): value is string {
   return (
     typeof value === 'string' &&
@@ -38,6 +40,9 @@ export function validateRules(
       return 'Invalid route ID.';
     if (r.service === 'private-transfer' && r.route_id !== null)
       return 'Private-transfer rules apply to the service, not a shuttle route.';
+    if (r.zone_key != null && (r.service !== 'shuttle' || !r.route_id ||
+      typeof r.zone_key !== 'string' || !ZONE_KEY.test(r.zone_key)))
+      return 'Choose a valid zone on a specific shuttle route.';
     if (
       typeof r.rate !== 'number' ||
       !Number.isFinite(r.rate) ||
@@ -60,10 +65,11 @@ export function validateRules(
       if (
         a.service === b.service &&
         a.route_id === b.route_id &&
+        (a.zone_key ?? null) === (b.zone_key ?? null) &&
         a.effective_from <= (b.effective_to ?? '9999-12-31') &&
         b.effective_from <= (a.effective_to ?? '9999-12-31')
       )
-        return 'Rules with the same service/route cannot have overlapping dates.';
+        return 'Rules with the same service, route and zone cannot have overlapping dates.';
     }
   return null;
 }
@@ -74,6 +80,8 @@ export function applicableRule(
     pickup_date?: string | null;
     travel_day?: string | null;
     shuttle_route_id?: string | null;
+    shuttle_zone_key?: string | null;
+    fact_origin?: 'live' | 'snapshot';
   },
   rules: CommissionRule[] = [],
 ): CommissionRule | null {
@@ -93,17 +101,20 @@ export function applicableRule(
         : null;
   const day = reservationTravelDay(reservation);
   if (!service || !day) return null;
+  const candidates = rules.filter(
+    (r) => r.service === service &&
+      (!r.route_id || r.route_id === reservation.shuttle_route_id) &&
+      r.effective_from <= day && (!r.effective_to || r.effective_to >= day),
+  );
+  // Null means Core confirmed no assigned zone. Undefined on a live row means a reader never fetched it.
+  if (reservation.fact_origin === 'live' && reservation.shuttle_zone_key === undefined &&
+    candidates.some(r => r.zone_key && r.route_id)) throw new Error('Shuttle zone fact unavailable');
   return (
-    rules
-      .filter(
-        (r) =>
-          r.service === service &&
-          (!r.route_id || r.route_id === reservation.shuttle_route_id) &&
-          r.effective_from <= day &&
-          (!r.effective_to || r.effective_to >= day),
-      )
+    candidates
+      .filter(r => !r.zone_key || (service === 'shuttle' && !!r.route_id && r.zone_key === reservation.shuttle_zone_key))
       .sort(
-        (a, b) => Number(Boolean(b.route_id)) - Number(Boolean(a.route_id)),
+        (a, b) => Number(Boolean(b.zone_key)) - Number(Boolean(a.zone_key)) ||
+          Number(Boolean(b.route_id)) - Number(Boolean(a.route_id)),
       )[0] ?? null
   );
 }

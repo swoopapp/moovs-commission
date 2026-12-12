@@ -1,6 +1,7 @@
 import { operatorTimezone } from '../operatorTimezone.js';
 import { Hono } from 'hono';
 import { query } from '../db.js';
+import { shuttleZoneFactsEnabled, SHUTTLE_BOOKING_ZONE_JOIN } from '../shuttleCommissionZones.js';
 
 const app = new Hono();
 
@@ -15,6 +16,7 @@ app.post('/fetch-reservations', async (c) => {
     }
 
     const timeZone=await operatorTimezone(operator_id);
+    const withZone = shuttleZoneFactsEnabled();
     const params: any[] = [operator_id,timeZone];
     let tripDateFilter = '';
     let shuttleDateFilter = '';
@@ -196,6 +198,7 @@ app.post('/fetch-reservations', async (c) => {
         sc.name as "Shuttle Client Name",
         rd.route_definition_id as "Shuttle Route ID",
         rd.name as "Shuttle Route Name",
+        ${withZone ? 'z.zone_key::text as "Shuttle Zone Key",' : ''}
         ARRAY_REMOVE(ARRAY[
           CASE WHEN sb.shuttle_client_id IS NOT NULL THEN 'shuttle_client:' || sb.shuttle_client_id::text END,
           CASE WHEN sc.company_id IS NOT NULL THEN 'company:' || sc.company_id::text END,
@@ -208,6 +211,7 @@ app.post('/fetch-reservations', async (c) => {
       LEFT JOIN shuttle_payment pay ON pay.booking_id = sb.booking_id
       LEFT JOIN shuttle_route_definition_version rv ON rv.route_version_id = sb.route_version_id
       LEFT JOIN shuttle_route_definition rd ON rd.route_definition_id = rv.route_definition_id AND rd.operator_id = sb.operator_id
+      ${withZone ? SHUTTLE_BOOKING_ZONE_JOIN : ''}
       WHERE sb.operator_id = $1
         ${include_cancelled === true ? '' : 'AND sb.cancelled_at IS NULL'}${shuttleDateFilter}${shuttleCompanyFilter}${shuttleClientFilter}
       ORDER BY sb.travel_date ASC, sb.scheduled_pickup_time ASC NULLS LAST`,
@@ -375,6 +379,7 @@ function formatShuttle(row: any) {
     'Shuttle Client Name': row['Shuttle Client Name'] || null,
     'Shuttle Route ID': row['Shuttle Route ID'] ? String(row['Shuttle Route ID']) : null,
     'Shuttle Route Name': row['Shuttle Route Name'] || null,
+    ...(row['Shuttle Zone Key'] !== undefined ? { 'Shuttle Zone Key': row['Shuttle Zone Key'] ?? null } : {}),
   };
 }
 

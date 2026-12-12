@@ -2,7 +2,8 @@ import type { Reservation, Payout } from '../types/commission';
 import type { StatementLine } from '../types/workflow';
 import type { CommissionQuestion } from '../types/workflow';
 export function publicReservation(r: Reservation): Reservation {
-  const { moovs_request_id, route_public_id, ...safe } = r;
+  const { moovs_request_id, route_public_id, shuttle_zone_key: _zone, ...safe } = r;
+  void _zone;
   return safe;
 }
 export function partnerQuestions(

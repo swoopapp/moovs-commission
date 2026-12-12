@@ -23,6 +23,7 @@ export type AuthoritativeReservation = {
   source: string;
   shuttle_route_id: string | null;
   shuttle_route_name: string | null;
+  shuttle_zone_key?: string | null;
   base_rate_amount: number;
   total_amount: number;
   total_with_gratuity: number;
@@ -125,6 +126,7 @@ export function buildShuttleReservationFact(
     source: 'shuttle',
     shuttle_route_id: text(row.shuttle_route_id),
     shuttle_route_name: text(row.shuttle_route_name),
+    ...(row.shuttle_zone_key !== undefined ? { shuttle_zone_key: text(row.shuttle_zone_key) } : {}),
     base_rate_amount: baseRate,
     total_amount: baseRate,
     total_with_gratuity: baseRate,
